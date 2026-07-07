@@ -26,6 +26,7 @@ LOG_PATH = os.path.join(BASE_DIR, "logs", "pipeline.log")
 
 
 def setup_logging():
+    """Set up logging handlers for the ETL pipeline."""
     logger = logging.getLogger("etl_pipeline")
     logger.setLevel(logging.INFO)
 
@@ -42,6 +43,7 @@ def setup_logging():
 
 
 def run_pipeline():
+    """Execute the complete ETL pipeline: extract, transform, and load."""
     logger = setup_logging()
     logger.info("=== Pipeline started ===")
 
@@ -51,7 +53,7 @@ def run_pipeline():
         load_data(clean_df, DB_PATH, table_name="orders")
         logger.info("=== Pipeline finished successfully ===")
     except Exception as e:
-        logger.exception(f"Pipeline failed: {e}")
+        logger.exception("Pipeline failed: %s", e)
         raise
 
 
