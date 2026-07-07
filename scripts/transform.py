@@ -15,11 +15,12 @@ logger = logging.getLogger("etl_pipeline")
 
 
 def transform_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Clean and transform raw data, handling duplicates, missing values, and date formats."""
     initial_rows = len(df)
 
     # 1. Drop exact duplicate rows (simulating repeated records from source system)
     df = df.drop_duplicates()
-    logger.info(f"Removed {initial_rows - len(df)} duplicate rows")
+    logger.info("Removed %s duplicate rows", initial_rows - len(df))
 
     # 2. Standardise text columns
     df["customer_name"] = df["customer_name"].str.strip().str.title()
@@ -36,18 +37,20 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
         df.loc[missing_amount_mask, "quantity"] * df.loc[missing_amount_mask, "unit_price"]
     )
     df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-    logger.info(f"Recalculated {missing_amount_mask.sum()} missing amount values")
+    logger.info("Recalculated %s missing amount values", missing_amount_mask.sum())
 
     # 5. Normalise the three different date formats into one
-    df["order_date"] = pd.to_datetime(df["order_date"], format="mixed", dayfirst=False, errors="coerce")
+    df["order_date"] = pd.to_datetime(
+        df["order_date"], format="mixed", dayfirst=False, errors="coerce"
+    )
     bad_dates = df["order_date"].isna().sum()
     if bad_dates:
-        logger.info(f"Dropped {bad_dates} rows with unparseable dates")
+        logger.info("Dropped %s rows with unparseable dates", bad_dates)
         df = df.dropna(subset=["order_date"])
 
     # 6. Derived columns - useful later for BI dashboards
     df["order_month"] = df["order_date"].dt.to_period("M").astype(str)
     df["is_high_value"] = df["amount"] > 10000
 
-    logger.info(f"Transform complete. Final row count: {len(df)}")
+    logger.info("Transform complete. Final row count: %s", len(df))
     return df
