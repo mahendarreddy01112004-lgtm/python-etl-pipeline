@@ -15,7 +15,8 @@ logger = logging.getLogger("etl_pipeline")
 
 
 def extract_data(source_path: str) -> pd.DataFrame:
-    logger.info(f"Reading raw data from {source_path}")
+    """Extract raw data from CSV file into a pandas DataFrame."""
+    logger.info("Reading raw data from %s", source_path)
     df = pd.read_csv(source_path)
-    logger.info(f"Extracted {len(df)} rows, {len(df.columns)} columns")
+    logger.info("Extracted %s rows, %s columns", len(df), len(df.columns))
     return df
