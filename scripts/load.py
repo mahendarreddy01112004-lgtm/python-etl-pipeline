@@ -19,7 +19,8 @@ logger = logging.getLogger("etl_pipeline")
 
 
 def load_data(df: pd.DataFrame, db_path: str, table_name: str = "orders") -> None:
-    logger.info(f"Loading {len(df)} rows into {db_path} (table: {table_name})")
+    """Load cleaned DataFrame into SQLite database."""
+    logger.info("Loading %s rows into %s (table: %s)", len(df), db_path, table_name)
     conn = sqlite3.connect(db_path)
     try:
         df.to_sql(table_name, conn, if_exists="replace", index=False)
